@@ -3,6 +3,12 @@
 Base: **`modelado`** · XAMPP/MariaDB · sin password.
 Todo corre en cualquier orden y se puede repetir.
 
+> **Seguis la grabacion del 04/11 y los nombres no coinciden?**
+> Los cinco archivos numerados (`01-cardinalidad-1aN.sql`, `02-...`, `03-...`, `04-...`,
+> `05-...`) se juntaron en tres, uno por Live Coding. El mapa de que mirar, y el aviso de
+> que **los nombres de las tablas tambien cambiaron**, esta en
+> **[EQUIVALENCIAS.md](EQUIVALENCIAS.md)**.
+
 ---
 
 ## Archivos
