@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "Clase 10 — Agenda (Express)",
+    "description": "Peticiones listas para probar 05-api-agenda.js. Importar en Postman: File > Import > seleccionar este archivo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "01 — GET / (mapa de la API)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base}}/", "host": ["{{base}}"], "path": [""] }
+      }
+    },
+    {
+      "name": "02 — GET /contactos (todos)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base}}/contactos", "host": ["{{base}}"], "path": ["contactos"] }
+      }
+    },
+    {
+      "name": "03 — GET /contactos?ciudad=rosario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base}}/contactos?ciudad=rosario",
+          "host": ["{{base}}"],
+          "path": ["contactos"],
+          "query": [{ "key": "ciudad", "value": "rosario" }]
+        }
+      }
+    },
+    {
+      "name": "04 — GET /contactos/3 (uno solo)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base}}/contactos/3", "host": ["{{base}}"], "path": ["contactos", "3"] }
+      }
+    },
+    {
+      "name": "05 — GET /contactos/99 (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base}}/contactos/99", "host": ["{{base}}"], "path": ["contactos", "99"] }
+      }
+    },
+    {
+      "name": "06 — POST /contactos (crear · 201)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Gabriel Toro\",\n    \"email\": \"g.toro@mail.com\",\n    \"telefono\": \"341-5551007\",\n    \"ciudad\": \"rosario\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{base}}/contactos", "host": ["{{base}}"], "path": ["contactos"] }
+      }
+    },
+    {
+      "name": "07 — POST /contactos sin email (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Sin Email\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{base}}/contactos", "host": ["{{base}}"], "path": ["contactos"] }
+      }
+    },
+    {
+      "name": "08 — PUT /contactos/1 (reemplaza TODO)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"nombre\": \"Ana Gomez\",\n    \"email\": \"ana@nuevo.com\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{base}}/contactos/1", "host": ["{{base}}"], "path": ["contactos", "1"] }
+      }
+    },
+    {
+      "name": "09 — PATCH /contactos/2 (mismo body, otro resultado)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"bruno@nuevo.com\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": { "raw": "{{base}}/contactos/2", "host": ["{{base}}"], "path": ["contactos", "2"] }
+      }
+    },
+    {
+      "name": "10 — DELETE /contactos/6 (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": { "raw": "{{base}}/contactos/6", "host": ["{{base}}"], "path": ["contactos", "6"] }
+      }
+    },
+    {
+      "name": "11 — GET /direccion-inventada (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base}}/direccion-inventada", "host": ["{{base}}"], "path": ["direccion-inventada"] }
+      }
+    }
+  ]
+}

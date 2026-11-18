@@ -1,0 +1,17 @@
+{
+  "name": "clase-10-express",
+  "version": "1.0.0",
+  "description": "Primer servidor Express — clase 10",
+  "main": "01-servidor-minimo.js",
+  "type": "module",
+  "scripts": {
+    "start": "node 05-api-agenda.js",
+    "dev": "node --watch 05-api-agenda.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

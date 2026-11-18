@@ -1,0 +1,10 @@
+# Las dependencias NO se suben al repo. Se reinstalan con "npm install".
+node_modules/
+
+# Variables de entorno: acá viven las claves y la dirección de la base.
+# NUNCA al repo. Se sube .env.ejemplo, que no tiene datos reales.
+.env
+
+# Logs
+*.log
+npm-debug.log*
