@@ -30,18 +30,20 @@ import "../src/models/grupo.js";
 // ---------------------------------------------------------------------
 export const todos = async () => {
     // TODO (Ejercicio 1)
+    return await Contacto.find()
 };
 
-
+console.log(todos())
 // ---------------------------------------------------------------------
 //  2. Sólo los contactos de rosario.
 //     Pista: el filtro es un objeto { campo: valor }.
 // ---------------------------------------------------------------------
 export const deRosario = async () => {
     // TODO (Ejercicio 2)
+    return await Contacto.find({ ciudad: "rosario" })
 };
 
-
+console.log(deRosario())
 // ---------------------------------------------------------------------
 //  3. Los de rosario que además tengan más de 27 años.
 //     Pista: dos claves en el mismo objeto se cumplen las dos (es un AND).
@@ -49,9 +51,10 @@ export const deRosario = async () => {
 // ---------------------------------------------------------------------
 export const deRosarioMayoresDe27 = async () => {
     // TODO (Ejercicio 3)
+    return await Contacto.find({ ciudad: "rosario", edad: { $gt: 27 } })
 };
 
-
+console.log(deRosarioMayoresDe27())
 // ---------------------------------------------------------------------
 //  4. Los que tengan 30 años o más.
 //     Pista: $gte es "mayor o igual".
