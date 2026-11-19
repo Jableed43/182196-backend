@@ -95,9 +95,10 @@ const ana = await Contacto.create({
 
 console.log("nombre :", JSON.stringify(ana.nombre));   // 👀 "Ana Gómez"  (trim)
 console.log("email  :", ana.email);                    // 👀 ana.gomez@mail.com (lowercase)
+console.log("email  :", ana.edad);  
 console.log("ciudad :", ana.ciudad);                   // 👀 rosario  (default)
 console.log("activo :", ana.activo);                   // 👀 true     (default)
-console.log("creado :", ana.creado instanceof Date);   // 👀 true
+console.log("creado :", ana.creado);   // 👀 true
 
 // 🗣️ Tres cosas pasaron sin que las pidiéramos: le sacó los espacios,
 //    lo pasó a minúsculas y completó ciudad, activo y creado.
@@ -129,6 +130,7 @@ try {
     for (const campo in error.errors) {
         console.log(`   • ${campo}: ${error.errors[campo].message}`);
     }
+    console.log({error})
 }
 
 // 👀 ValidationError, con los CUATRO campos:
@@ -151,6 +153,7 @@ try {
     await Contacto.create({ edad: 30 });   // sin nombre ni email
 } catch (error) {
     console.log(Object.keys(error.errors).join(", "));
+    console.log({error})
 }
 // 👀 email, nombre   (los dos que faltaban)
 

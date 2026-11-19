@@ -61,6 +61,7 @@ console.log(deRosarioMayoresDe27())
 // ---------------------------------------------------------------------
 export const desde30 = async () => {
     // TODO (Ejercicio 4)
+    return await Contacto.find({ edad: { $gte: 30 } })
 };
 
 
@@ -70,6 +71,7 @@ export const desde30 = async () => {
 // ---------------------------------------------------------------------
 export const entre25y40 = async () => {
     // TODO (Ejercicio 5)
+    return await Contacto.find({ edad: { $gte: 25, $lte: 40 } })
 };
 
 
@@ -80,6 +82,7 @@ export const entre25y40 = async () => {
 // ---------------------------------------------------------------------
 export const primerosTresPorNombre = async () => {
     // TODO (Ejercicio 6)
+    return await Contacto.find().sort({ nombre: 1 }).limit(3)
 };
 
 
@@ -91,6 +94,7 @@ export const primerosTresPorNombre = async () => {
 // ---------------------------------------------------------------------
 export const soloNombreYEmail = async () => {
     // TODO (Ejercicio 7)
+    return await Contacto.find().select("nombre email -_id")
 };
 
 
@@ -101,8 +105,8 @@ export const soloNombreYEmail = async () => {
 // ---------------------------------------------------------------------
 export const porEmail = async () => {
     // TODO (Ejercicio 8)
+    return await Contacto.findOne({ email: "carla.ruiz@mail.com" })
 };
-
 
 // ---------------------------------------------------------------------
 //  9. Cuántos contactos hay de cordoba. Un número, no los documentos.
@@ -110,6 +114,7 @@ export const porEmail = async () => {
 // ---------------------------------------------------------------------
 export const cuantosDeCordoba = async () => {
     // TODO (Ejercicio 9)
+    return await Contacto.countDocuments({ciudad: "cordoba"})
 };
 
 
@@ -119,6 +124,7 @@ export const cuantosDeCordoba = async () => {
 // ---------------------------------------------------------------------
 export const noSonDeRosario = async () => {
     // TODO (Ejercicio 10)
+    return await Contacto.find({ ciudad: { $ne: "rosario" } })
 };
 
 
@@ -128,6 +134,7 @@ export const noSonDeRosario = async () => {
 // ---------------------------------------------------------------------
 export const deRosarioOMendoza = async () => {
     // TODO (Ejercicio 11)
+    return await Contacto.find({ ciudad: { $in: ["rosario", "mendoza"] } })
 };
 
 
@@ -137,4 +144,5 @@ export const deRosarioOMendoza = async () => {
 // ---------------------------------------------------------------------
 export const conGrupo = async () => {
     // TODO (Ejercicio 12)
+    return await Contacto.find().populate("grupo")
 };
