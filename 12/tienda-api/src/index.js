@@ -14,6 +14,9 @@ import express from "express";
 import { conectarDB } from "./config/db.js";
 import categoriaRoutes from "./routes/categoria.routes.js";
 import productoRoutes from "./routes/producto.routes.js";
+import { registrar } from "./middlewares/registrar.js";
+import { manejarErrores } from "./middlewares/manejar-errores.js";
+import { limitador } from "./middlewares/limitador.js";
 
 
 // 1 · PRIMERO la base
@@ -21,6 +24,10 @@ await conectarDB();
 
 // 2 · La aplicación
 const app = express();
+
+app.use(registrar);
+
+app.use(limitador)
 
 // Sin esto, req.body llega undefined en los POST y los PATCH.
 app.use(express.json());
@@ -58,6 +65,8 @@ app.use("/api/productos",  productoRoutes);
 //    y el seed le carga tres registros, porque lo vamos a necesitar en
 //    la clase de autenticación (JWT). Hoy no lo tocamos.
 
+
+app.use(manejarErrores)
 
 // 5 · A escuchar
 const PORT = process.env.PORT || 3000;

@@ -4,6 +4,7 @@
 
 import { Router } from "express";
 import * as productoController from "../controllers/producto.controller.js";
+import { validarId } from "../middlewares/validar-id.js";
 
 const router = Router();
 

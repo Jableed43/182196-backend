@@ -12,6 +12,8 @@
 
 import { Router } from "express";
 import * as categoriaController from "../controllers/categoria.controller.js";
+import { validarId } from "../middlewares/validar-id.js";
+import { limitadorCreacion } from "../middlewares/limitador.js";
 
 const router = Router();
 
@@ -19,10 +21,10 @@ const router = Router();
 //        método    ruta       qué hace
 //        ──────────────────────────────────────────────
 router.get(    "/",     categoriaController.listar);
-router.get(    "/:id",  categoriaController.obtener);
-router.post(   "/",     categoriaController.crear);
-router.patch(  "/:id",  categoriaController.actualizar);
-router.delete( "/:id",  categoriaController.eliminar);
+router.get(    "/:id", validarId, categoriaController.obtener);
+router.post(   "/",  limitadorCreacion,   categoriaController.crear);
+router.patch(  "/:id", validarId, categoriaController.actualizar);
+router.delete( "/:id", validarId, categoriaController.eliminar);
 
 
 export default router;
