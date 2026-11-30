@@ -17,18 +17,15 @@ import { limitadorCreacion } from "../middlewares/limitador.js";
 
 const router = Router();
 
-
 //        método    ruta       qué hace
 //        ──────────────────────────────────────────────
-router.get(    "/",     categoriaController.listar);
-router.get(    "/:id", validarId, categoriaController.obtener);
-router.post(   "/",  limitadorCreacion,   categoriaController.crear);
-router.patch(  "/:id", validarId, categoriaController.actualizar);
-router.delete( "/:id", validarId, categoriaController.eliminar);
-
+router.get("/", categoriaController.listar);
+router.get("/:id", validarId, categoriaController.obtener);
+router.post("/", limitadorCreacion, categoriaController.crear);
+router.patch("/:id", validarId, categoriaController.actualizar);
+router.delete("/:id", validarId, categoriaController.eliminar);
 
 export default router;
-
 
 // =====================================================================
 //  ⚠️ LAS RUTAS ACÁ SON RELATIVAS

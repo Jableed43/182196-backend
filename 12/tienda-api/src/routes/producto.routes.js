@@ -8,19 +8,16 @@ import { validarId } from "../middlewares/validar-id.js";
 
 const router = Router();
 
-
 // ⚠️ ESTA VA PRIMERO. Ver la nota de abajo.
-router.get(    "/sin-stock",  productoController.sinStock);
+router.get("/sin-stock", productoController.sinStock);
 
-router.get(    "/",           productoController.listar);
-router.get(    "/:id",        productoController.obtener);
-router.post(   "/",           productoController.crear);
-router.patch(  "/:id",        productoController.actualizar);
-router.delete( "/:id",        productoController.eliminar);
-
+router.get("/", productoController.listar);
+router.get("/:id", productoController.obtener);
+router.post("/", productoController.crear);
+router.patch("/:id", productoController.actualizar);
+router.delete("/:id", productoController.eliminar);
 
 export default router;
-
 
 // =====================================================================
 //  ⭐ EL ORDEN IMPORTA — y acá se ve
