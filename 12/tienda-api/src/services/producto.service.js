@@ -25,7 +25,9 @@ const verificarCategoria = async (categoriaId) => {
     const existe = await Categoria.exists({ _id: categoriaId });
 
     if (!existe) {
-        throw new Error(`No existe ninguna categoría con el id ${categoriaId}`);
+        const error = new Error(`No existe ninguna categoría con el id ${categoriaId}`)
+        error.name = "ReglaDeNegocio";
+        throw error;
     }
 };
 

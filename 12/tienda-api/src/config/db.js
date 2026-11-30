@@ -6,11 +6,11 @@
 // =====================================================================
 
 import mongoose from "mongoose";
+import { MONGO_URI } from "./config.js";
 
 //  OJO con el nombre de la base: "tienda_api", no "tienda".
 //  La base "tienda" ya tiene la coleccion productos del ejercicio de
 //  la clase 8, y no la queremos pisar.
-const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/tienda_api";
 
 export const conectarDB = async () => {
     try {

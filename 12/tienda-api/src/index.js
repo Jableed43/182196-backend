@@ -17,6 +17,8 @@ import productoRoutes from "./routes/producto.routes.js";
 import { registrar } from "./middlewares/registrar.js";
 import { manejarErrores } from "./middlewares/manejar-errores.js";
 import { limitador } from "./middlewares/limitador.js";
+import { PORT } from "./config/config.js";
+import { noEncontrado } from "./middlewares/no-encontrado.js";
 
 
 // 1 · PRIMERO la base
@@ -65,11 +67,12 @@ app.use("/api/productos",  productoRoutes);
 //    y el seed le carga tres registros, porque lo vamos a necesitar en
 //    la clase de autenticación (JWT). Hoy no lo tocamos.
 
+app.use(noEncontrado)
 
 app.use(manejarErrores)
 
 // 5 · A escuchar
-const PORT = process.env.PORT || 3000;
+
 
 app.listen(PORT, () => {
     console.log(`🚀 Tienda escuchando en http://localhost:${PORT}`);

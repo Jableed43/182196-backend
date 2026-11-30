@@ -12,10 +12,10 @@ const router = Router();
 router.get("/sin-stock", productoController.sinStock);
 
 router.get("/", productoController.listar);
-router.get("/:id", productoController.obtener);
+router.get("/:id", validarId, productoController.obtener);
 router.post("/", productoController.crear);
-router.patch("/:id", productoController.actualizar);
-router.delete("/:id", productoController.eliminar);
+router.patch("/:id", validarId, productoController.actualizar);
+router.delete("/:id", validarId, productoController.eliminar);
 
 export default router;
 

@@ -4,7 +4,8 @@ import rateLimit from "express-rate-limit"
 // GLOBAL
 export const limitador = rateLimit({
     windowMs: 60 * 1000, // 1 minuto
-    limit: 20,
+    // TODO - reemplazar luego de las pruebas limit 100 por 20.
+    limit: 100,
     message: {
         error: "Demasiadas peticiones, Esperá un minuto"
     },

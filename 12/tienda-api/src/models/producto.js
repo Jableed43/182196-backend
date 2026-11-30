@@ -41,6 +41,12 @@ const productoSchema = new mongoose.Schema({
     categoria: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Categoria"
+    },
+
+    imagen:{
+        type: String,
+        default: null,
+        trim: true
     }
 
 }, { timestamps: true });
