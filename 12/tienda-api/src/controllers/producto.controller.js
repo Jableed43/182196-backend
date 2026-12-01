@@ -42,14 +42,14 @@ export const obtener = async (req, res) => {
 
 // POST /api/productos
 export const crear = async (req, res) => {
-    const producto = await productoService.crear(req.body);
+    const producto = await productoService.crear(req.body, req.file);
     res.status(201).json(producto);
 };
 
 
 // PATCH /api/productos/:id
 export const actualizar = async (req, res) => {
-    const producto = await productoService.actualizar(req.params.id, req.body);
+    const producto = await productoService.actualizar(req.params.id, req.body, req.file);
 
     if (!producto) {
         return res.status(404).json({ error: "No existe ese producto" });

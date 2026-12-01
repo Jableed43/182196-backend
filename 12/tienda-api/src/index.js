@@ -34,6 +34,22 @@ app.use(limitador)
 // Sin esto, req.body llega undefined en los POST y los PATCH.
 app.use(express.json());
 
+// ⭐ CLASE 13 · solo para el adaptador `local`: publicar la carpeta.
+//
+//    express.static sirve archivos tal cual están: lo que esté en
+//    uploads/foto.jpg se puede pedir en /uploads/foto.jpg
+//
+//    ⚠️ Sin esta línea, la URL que devuelve storage/local.js da 404: el
+//       archivo está en el disco, pero nadie lo publica.
+//
+//    💡 Es la ÚNICA línea del proyecto que existe por un adaptador. Con
+//       Supabase o Firebase los archivos los sirve el storage.
+const CARPETA_IMAGENES = process.env.CARPETA_IMAGENES || "uploads";
+
+if ((process.env.STORAGE || "local") === "local") {
+    app.use(`/${CARPETA_IMAGENES}`, express.static(CARPETA_IMAGENES));
+}
+
 
 // 3 · La portada
 app.get("/", (req, res) => {

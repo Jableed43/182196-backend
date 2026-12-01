@@ -11,6 +11,7 @@
 
 import Producto from "../models/producto.js";
 import Categoria from "../models/categoria.js";
+import * as imagenService from "./imagen.service.js"
 
 
 // ---------------------------------------------------------------------
@@ -93,19 +94,38 @@ export const sinStock = async () => {
 //  Crear, actualizar, eliminar
 // ---------------------------------------------------------------------
 
-export const crear = async (datos) => {
+export const crear = async (datos, archivo) => {
     await verificarCategoria(datos.categoria);     // la regla, ANTES de guardar
 
-    const producto = await Producto.create(datos);
-    return await producto.populate("categoria", "nombre");
+    const imagen = await imagenService.subir(archivo)
+
+    try {
+        const producto = await Producto.create({...datos, imagen});
+        return await producto.populate("categoria", "nombre");
+        
+    } catch (error) {
+        await imagenService.borrar(imagen)
+        throw error;
+    }
+
 };
 // 💡 El populate al final es para devolver el producto con la categoría
 //    resuelta y no un _id pelado. Un documento ya cargado se puede
 //    poblar directo, sin volver a buscarlo.
 
 
-export const actualizar = async (id, datos) => {
+export const actualizar = async (id, datos, archivo) => {
     await verificarCategoria(datos.categoria);
+
+    if(archivo){
+        const anterior = await Producto.findById(id)
+
+        if(!anterior) return null; // no existe el archivo
+
+        datos.imagen = await imagenService.subir(archivo)
+
+        await imagenService.borrar(anterior.imagen)
+    }
 
     return await Producto
         .findByIdAndUpdate(id, datos, { returnDocument: "after", runValidators: true })

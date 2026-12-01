@@ -24,6 +24,20 @@ export const manejarErrores = (error, req, res, next) => {
         return res.status(400).json({error: error.message})
     }
 
+    if (error.name === "MulterError") {
+
+    const mensajes = {
+        LIMIT_FILE_SIZE:       "El archivo es demasiado grande (maximo 5 MB)",
+        LIMIT_UNEXPECTED_FILE: `No esperabamos un archivo en el campo "${error.field}"`,
+        LIMIT_FILE_COUNT:      "Demasiados archivos"
+    };
+
+    return res.status(400).json({
+        error: mensajes[error.code] || "Error al procesar el archivo",
+        codigo: error.code
+    });
+}
+
     res.status(500).json({error: "Error interno del servidor"})
 
 }
