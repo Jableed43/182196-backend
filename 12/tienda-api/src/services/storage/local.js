@@ -1,6 +1,7 @@
 import { PORT } from "../../config/config.js";
 import { nombreUnico } from "./nombre-unico.js";
 import fs from "node:fs/promises"
+import path from "node:path"
 
 const CARPETA = process.env.CARPETA_IMAGENES || "uploads";
 const API_URL = process.env.API_URL || `http://localhost:${PORT}`

@@ -38,6 +38,12 @@ export const manejarErrores = (error, req, res, next) => {
     });
 }
 
+if (error.message?.includes("Boundary not found")) {
+    return res.status(400).json({
+        error: "No pongas el header Content-Type a mano, dejá que el cliente lo arme"
+    })
+}
+
     res.status(500).json({error: "Error interno del servidor"})
 
 }
