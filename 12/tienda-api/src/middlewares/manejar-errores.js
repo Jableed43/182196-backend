@@ -38,11 +38,32 @@ export const manejarErrores = (error, req, res, next) => {
     });
 }
 
-if (error.message?.includes("Boundary not found")) {
-    return res.status(400).json({
-        error: "No pongas el header Content-Type a mano, dejá que el cliente lo arme"
-    })
-}
+    // ⭐ EL ERROR QUE MÁS LES VA A PASAR EN POSTMAN
+    //
+    //  Un multipart viaja con una "frontera" (boundary): un texto al azar
+    //  que marca dónde empieza y termina cada campo. Va DENTRO del
+    //  Content-Type, y lo inventa el cliente al armar el cuerpo:
+    //
+    //      Content-Type: multipart/form-data; boundary=----1a2b3c
+    //
+    //  Si escribís el header a mano, ponés "multipart/form-data" pelado:
+    //  el cuerpo no declara frontera y el parser no puede cortar nada.
+    //
+    //  ⚠️ Sin este `if`, eso cae en el 500 de abajo: le decís "error
+    //     interno del servidor" a alguien que escribió mal un header, y
+    //     se pasan media hora buscando el bug en el backend.
+    //
+    //  🗣️ En Postman: Body → form-data, y NO toques la pestaña Headers.
+    //     Postman arma el Content-Type con su boundary.
+    //
+    //  💡 No es un MulterError: es un Error comun del parser, así que lo
+    //     reconocemos por el mensaje y tiene que ir DESPUÉS del bloque
+    //     de Multer pero ANTES del 500.
+    if (error.message?.includes("Boundary not found")) {
+        return res.status(400).json({
+            error: "No pongas el header Content-Type a mano, dejá que el cliente lo arme"
+        })
+    }
 
     res.status(500).json({error: "Error interno del servidor"})
 

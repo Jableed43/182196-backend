@@ -24,6 +24,8 @@ export const subida = multer({
     storage: almacenamiento,
     fileFilter: filtro,
     limits: {
-        fileSize: 1 * 1024 * 1024
+        // ⬇️ PASO 2 (ver PASOS.md) — este numero dice 1 MB y el mensaje
+        //    de manejar-errores.js dice "maximo 5 MB". Uno de los dos miente.
+        fileSize: 5 * 1024 * 1024
     }
 })

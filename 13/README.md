@@ -10,6 +10,8 @@ una foto no es texto.
 | [tienda-api/](tienda-api) | el proyecto, con lo de la clase 12 **ya cerrado** |
 | [tienda-api/LEEME.md](tienda-api/LEEME.md) | **empezá por acá**: cómo arrancar y qué funciona |
 | [tienda-api/consigna.md](tienda-api/consigna.md) | el ejercicio |
+| [subir-imagenes/](subir-imagenes) | **el kit para tu propio proyecto**: 5 archivos genéricos + guía de 4 pasos |
+| [subir-imagenes/LEEME.md](subir-imagenes/LEEME.md) | cómo enchufarlo, los errores, y el repaso de por qué está armado así |
 
 ## Arrancar
 

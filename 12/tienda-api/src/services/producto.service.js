@@ -134,7 +134,17 @@ export const actualizar = async (id, datos, archivo) => {
 
 
 export const eliminar = async (id) => {
-    return await Producto.findByIdAndDelete(id);
+
+    // ⬇️ PASO 1 (ver PASOS.md) — el producto se va, la imagen se queda.
+    //    Probado: DELETE devuelve 204 y el archivo sigue en el bucket.
+    //    Es el unico lugar donde quedan huerfanos.
+
+    // se borra de la base de datos
+    const producto = await Producto.findByIdAndDelete(id);
+    //imagenService borra el producto desde local o supabase
+    if(producto) await imagenService.borrar(producto.imagen)
+    return producto
+
 };
 
 // 🗣️ La misma regla aparece en crear y en actualizar. Está escrita UNA
