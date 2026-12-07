@@ -21,7 +21,17 @@ export const manejarErrores = (error, req, res, next) => {
     }
 
     if(error.name === "ReglaDeNegocio"){
-        return res.status(400).json({error: error.message})
+
+        // ⭐ CLASE 15: `error.status || 400`.
+        //
+        //  Hasta hoy toda regla de negocio rota era un 400: "mandaste algo
+        //  que no se puede". El login rompe eso: "email o contraseña
+        //  incorrectos" NO es un dato mal formado, es 401 ("no sé quién
+        //  sos").
+        //
+        //  Sin el `|| `, un login fallido contesta 400 y el front no sabe
+        //  que tiene que mandar al usuario a loguearse de nuevo.
+        return res.status(error.status || 400).json({error: error.message})
     }
 
     if (error.name === "MulterError") {

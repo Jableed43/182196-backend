@@ -1,0 +1,32 @@
+# =====================================================================
+#  .gitignore de la raiz del repo
+#
+#  Vale para TODAS las carpetas de clase. Antes solo habia uno dentro
+#  de 12/tienda-api/, y por eso un node_modules creado un nivel mas
+#  arriba aparecia en el control de cambios.
+# =====================================================================
+
+# Dependencias: se regeneran con "npm i" leyendo package.json.
+node_modules/
+
+# Variables de entorno: claves y direcciones. NUNCA al repo.
+.env
+.env.local
+.env.*.local
+
+# Archivos subidos en las pruebas (clase 13)
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo / editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# 💡 package-lock.json SI va al repositorio: es lo que garantiza que
+#    todos instalen exactamente las mismas versiones.

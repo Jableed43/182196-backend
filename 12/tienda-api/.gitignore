@@ -1,6 +1,6 @@
 # Las dependencias se regeneran con "npm i" leyendo package.json.
 node_modules/
-
+node_modules
 # Variables de entorno: claves y direcciones. NUNCA al repo.
 .env
 
