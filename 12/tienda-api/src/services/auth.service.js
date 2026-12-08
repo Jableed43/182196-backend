@@ -1,5 +1,6 @@
 import Usuario from "../models/usuario.js";
 import { hashear, comparar } from "../utils/hash.js";
+import { firmar } from "../utils/token.js";
 
 // aca { nombre, email, password } es una destructuracion de req.body que nos mandan del controller
 export const registrar = async ({ nombre, email, password }) => {
@@ -10,8 +11,8 @@ export const registrar = async ({ nombre, email, password }) => {
   });
 
   return {
-    usuario,
-    // todo -> firmar token
+      usuario: { id: usuario._id, nombre: usuario.nombre, email: usuario.email },
+      token: firmar(usuario)
   };
 };
 
@@ -30,6 +31,6 @@ export const login = async ({ email, password }) => {
 
   return {
     usuario: { id: usuario._id, nombre: usuario.nombre, email: usuario.email },
-    // TODO -> firmar token
+    token: firmar(usuario)
   };
 };

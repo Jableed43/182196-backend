@@ -20,4 +20,6 @@ export const login = async (req, res, next) => {
     }
 }
 
-// TODO - vista de perfil
+export const perfil = async (req, res) => {
+    res.json({ usuario: req.usuario });
+};
