@@ -19,7 +19,7 @@ import { manejarErrores } from "./middlewares/manejar-errores.js";
 import { limitador } from "./middlewares/limitador.js";
 import { PORT } from "./config/config.js";
 import { noEncontrado } from "./middlewares/no-encontrado.js";
-
+import authRoutes from "./routes/auth.routes.js"
 
 // 1 · PRIMERO la base
 await conectarDB();
@@ -78,6 +78,7 @@ app.get("/", (req, res) => {
 
 app.use("/api/categorias", categoriaRoutes);
 app.use("/api/productos",  productoRoutes);
+app.use("/api/auth", authRoutes)
 
 // 🗣️ El recurso `usuario` todavía no tiene rutas. El modelo está escrito
 //    y el seed le carga tres registros, porque lo vamos a necesitar en
