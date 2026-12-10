@@ -11,4 +11,8 @@ router.post("/login", validarLogin, validar, authController.login)
 
 router.get("/perfil", proteger, authController.perfil);
 
+router.post("/refresh", authController.refresh);
+router.post("/logout",  authController.logout);
+
+router.post("/logout-todos", proteger, authController.logoutTodos)
 export default router;

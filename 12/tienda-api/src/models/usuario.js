@@ -35,6 +35,12 @@ const usuarioSchema = new mongoose.Schema(
       enum: ["usuario", "admin", "vendedor"],
       default: "usuario",
     },
+
+    refreshTokens: {
+      type: [String],
+      default: [],
+      select: false
+    }
   },
   { timestamps: true },
 );

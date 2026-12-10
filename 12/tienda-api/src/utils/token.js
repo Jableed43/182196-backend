@@ -14,3 +14,14 @@ export const firmar = (usuario) => jwt.sign(
 )
 
 export const verificar = (token) => jwt.verify(token, SECRETO)
+
+const SECRETO_REFRESH = process.env.JWT_SECRET_REFRESH;
+if(!SECRETO_REFRESH) throw new Error("Falta JWT_SECRET_REFRESH en el .env")
+
+export const firmarRefresh = (usuario) => jwt.sign(
+    { id: usuario._id, jti: crypto.randomUUID() },
+    SECRETO_REFRESH,
+    { expiresIn: process.env.JWT_EXPIRES_REFRESH || "7d" }
+)
+
+export const verificarRefresh = (token) => jwt.verify(token, SECRETO_REFRESH)
