@@ -14,6 +14,7 @@ export const proteger = (req, res, next) => {
         // req.usuario lo estamos DEFINIENDO no existe como tal
         // basicamente el split separa la palabra bearer del resto del token y obtengo dicho token
         req.usuario = verificar(token)
+        console.log(req.usuario)
         next()
     } catch (error) {
         
