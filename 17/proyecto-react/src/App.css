@@ -1,0 +1,50 @@
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.1rem; margin-top: 0; }
+
+.caja {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+form.caja { display: grid; gap: .5rem; }
+
+input {
+  padding: .5rem;
+  font: inherit;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  background: transparent;
+  color: inherit;
+}
+
+button {
+  padding: .5rem 1rem;
+  font: inherit;
+  border-radius: 6px;
+  border: 0;
+  cursor: pointer;
+  background: #2563eb;
+  color: white;
+}
+
+button.secundario {
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+
+.error { color: #dc2626; }
+.aviso { opacity: .8; }
+ul { margin: 0; padding-left: 1.2rem; }
+
+.enlace {
+  background: none;
+  border: none;
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}

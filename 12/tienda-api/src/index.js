@@ -10,6 +10,7 @@
 // =====================================================================
 
 import express from "express";
+import cors from "cors";                                      // ⭐ CLASE 17
 
 import { conectarDB } from "./config/db.js";
 import categoriaRoutes from "./routes/categoria.routes.js";
@@ -26,6 +27,26 @@ await conectarDB();
 
 // 2 · La aplicación
 const app = express();
+
+// ⭐⭐ CLASE 17 — CORS. VA ARRIBA DE TODO, ANTES QUE CUALQUIER RUTA.
+//
+//  El navegador bloquea los pedidos de una pagina servida en un origen
+//  hacia otro origen distinto, salvo que el servidor diga que si.
+//  "Origen" = protocolo + dominio + puerto, los tres.
+//
+//      http://localhost:5173   (el front de Vite)
+//      http://localhost:3098   (esta API)
+//                      ^^^^ puerto distinto = ORIGEN distinto
+//
+//  ⚠️ El que bloquea es el NAVEGADOR, no el servidor. Por eso en
+//     Postman anda y en React no.
+//
+//  ⚠️ Si esto va ABAJO de una ruta protegida, el OPTIONS del preflight
+//     se come un 401 y el pedido real nunca sale.
+app.use(cors({
+    origin: process.env.CORS_ORIGEN?.split(",") || "http://localhost:5173",
+    credentials: true
+}));
 
 app.use(registrar);
 

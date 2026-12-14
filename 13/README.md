@@ -7,16 +7,16 @@ una foto no es texto.
 
 | | Qué es |
 | :--- | :--- |
-| [tienda-api/](tienda-api) | el proyecto, con lo de la clase 12 **ya cerrado** |
-| [tienda-api/LEEME.md](tienda-api/LEEME.md) | **empezá por acá**: cómo arrancar y qué funciona |
-| [tienda-api/consigna.md](tienda-api/consigna.md) | el ejercicio |
+| [../12/tienda-api/](../12/tienda-api) | **el proyecto**: es el único que avanza de clase en clase, y vive en la carpeta 12 |
+| [../12/tienda-api/LEEME.md](../12/tienda-api/LEEME.md) | **empezá por acá**: cómo arrancar y qué funciona |
+| [../12/tienda-api/consigna.md](../12/tienda-api/consigna.md) | el ejercicio |
 | [subir-imagenes/](subir-imagenes) | **el kit para tu propio proyecto**: 5 archivos genéricos + guía de 4 pasos |
 | [subir-imagenes/LEEME.md](subir-imagenes/LEEME.md) | cómo enchufarlo, los errores, y el repaso de por qué está armado así |
 
 ## Arrancar
 
 ```powershell
-cd tienda-api
+cd ..\12\tienda-api
 ```
 
 ```powershell
