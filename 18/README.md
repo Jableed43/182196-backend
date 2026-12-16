@@ -16,9 +16,13 @@ de cada cambio. Usa lo que la API le devolvió y toca el estado.
 
 | | |
 |---|---|
-| `proyecto-react/` | el proyecto terminado de hoy, andando |
+| `proyecto-react/` | ⭐ **acá trabajás.** Es como terminó la clase pasada: login y catálogo |
+| `solucion/` | el `src/` terminado. **Abrilo al final**, para comparar |
 | `archivos-sueltos/` | los archivos para copiar y pegar, uno por uno |
 | `README.md` | esto |
+
+> ⚠️ `solucion/` tiene la clase resuelta. Si la abrís al principio te quedás
+> sin clase: lo que se aprende es escribir los hooks, no leerlos.
 
 En `archivos-sueltos/`:
 
@@ -31,8 +35,10 @@ En `archivos-sueltos/`:
 | `useActualizarProducto.jsx` | `src/hooks/` |
 | `useEliminarProducto.jsx` | `src/hooks/` |
 | `Categorias.jsx` | `src/pages/` |
-| `AdminProductos.jsx` | `src/pages/` |
-| `FormularioProducto.jsx` | `src/components/` ← **carpeta nueva** |
+| `AdminProductos.jsx` | pisa al anterior **en el bloque 6**, con el botón de Borrar |
+| `FormularioProducto-solo-alta.jsx` | `src/components/FormularioProducto.jsx` ← **el del bloque 4** |
+| `FormularioProducto.jsx` | pisa al anterior **en el bloque 5**, cuando aprende a editar |
+| `AdminProductos-sin-borrar.jsx` | `src/pages/AdminProductos.jsx` ← la tabla del bloque 5 |
 | `armar-formdata.js` | se **pega adentro** de `src/utils/api.js` |
 | `rutas-y-links.jsx` | los retoques a `main.jsx` y `Layout.jsx` |
 | `estilos-clase-18.css` | se **pega al final** de `src/App.css` |
@@ -80,7 +86,7 @@ variable en vez de una URL.
 
 ## Antes de empezar
 
-- [ ] El proyecto de la clase 17 andando (login + catálogo)
+- [ ] `proyecto-react/` andando: `npm install` y `npm run dev`
 - [ ] **No hay nada que instalar**, ni en el back ni en el front
 - [ ] `STORAGE=local` en el `.env` del back
 - [ ] `npm run seed` corrido (deja los usuarios listos, ver abajo)

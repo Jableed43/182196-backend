@@ -14,15 +14,6 @@ function Productos() {
       <div className="grid-productos">
         {productos.map((producto) => (
           <article className="tarjeta-producto" key={producto._id}>
-            {/* CLASE 18 — la imagen que subio el formulario de admin.
-                El back guarda una URL en producto.imagen (o null). */}
-            {producto.imagen && (
-              <img
-                className="imagen-producto"
-                src={producto.imagen}
-                alt={producto.nombre}
-              />
-            )}
             <h3>{producto.nombre}</h3>
             <p className="precio">${producto.precio}</p>
           </article>

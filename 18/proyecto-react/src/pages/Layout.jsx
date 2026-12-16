@@ -10,11 +10,6 @@ import { useAuth } from "../context/AuthContext";
 function Layout() {
   const { usuario, logout } = useAuth();
 
-  // ⭐ CLASE 18 — los links de administracion solo para quien puede entrar.
-  //    Esconder un link no protege nada (el back lo hace con exigirRol);
-  //    sirve para no ofrecerle al usuario una pantalla que le va a dar 403.
-  const puedeEditar = ["admin", "vendedor"].includes(usuario?.rol);
-
   return (
     <main className="app">
       <h1>Tienda</h1>
@@ -24,8 +19,6 @@ function Layout() {
           <Link to="/">Inicio</Link>
           <Link to="/productos">Productos</Link>
           {usuario && <Link to="/perfil">Mi perfil</Link>}
-          {puedeEditar && <Link to="/categorias">Categorias</Link>}
-          {puedeEditar && <Link to="/admin/productos">Administrar</Link>}
         </nav>
 
         <div className="sesion">

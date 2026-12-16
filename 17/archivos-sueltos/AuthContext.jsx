@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
     const datos = await respuesta.json();
 
     if (!respuesta.ok) {
-      // El back manda `detalles` cuando la validacion de Zod rechaza algo:
+      // El back manda `detalles` cuando express-validator rechaza algo:
       // un array de { campo, mensaje }. Mostramos los mensajes, no el objeto.
       const detalles = datos.detalles?.map((d) => d.mensaje).join(" · ");
       setError(detalles || datos.error || "No se pudo crear la cuenta");

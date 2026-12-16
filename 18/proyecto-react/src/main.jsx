@@ -5,8 +5,6 @@ import "./index.css";
 import Layout from "./pages/Layout";
 import Index from "./pages/Index";
 import Productos from "./pages/Productos";
-import Categorias from "./pages/Categorias";
-import AdminProductos from "./pages/AdminProductos";
 import Perfil from "./pages/Perfil";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
@@ -23,12 +21,6 @@ const mapaRutas = createBrowserRouter([
       // primero hay que anunciar cual es la pagina inicial
       { index: true, element: <Index /> },
       { path: "productos", element: <Productos /> },
-
-      // ⭐ CLASE 18 — las dos pantallas de administracion.
-      //    "admin/productos" es una ruta sola, con una barra adentro: no
-      //    hace falta anidar nada para que la URL tenga dos tramos.
-      { path: "categorias", element: <Categorias /> },
-      { path: "admin/productos", element: <AdminProductos /> },
       { path: "perfil", element: <Perfil /> },
       { path: "login", element: <Login /> },
       { path: "registro", element: <Registro /> },
