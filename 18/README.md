@@ -1,343 +1,434 @@
-# Clase 18 — Recuperar la contraseña
+# Clase 18 — CRUD completo desde React
 
-Un usuario se olvidó la contraseña. **No se la podés mandar por mail: vos
-tampoco la sabés.** Lo que tenés guardado es un hash, y de un hash no se
-vuelve.
+La clase pasada el front **leía**. Hoy escribe: crea, edita y borra
+productos y categorías contra la API, con imagen incluida.
 
-> **No se recupera la contraseña. Se reemplaza.**
+> ⭐ **Hoy no se toca el back.** Ni una línea. Todo lo que hace falta ya
+> está escrito desde las clases 13, 14 y 16: multer, el validator,
+> `proteger` y `exigirRol`. La clase es usarlo desde el navegador.
 
-Y para reemplazarla hay que probar que sos vos **sin** usar la contraseña.
-De ahí sale todo lo de hoy.
+**La idea para llevarse:** el front **no vuelve a pedir la lista** después
+de cada cambio. Usa lo que la API le devolvió y toca el estado.
+
+---
 
 ## Qué hay acá
 
-| | Qué es |
-| :--- | :--- |
-| [proyecto-react/](proyecto-react) | el front de la clase 17 + las dos pantallas nuevas |
-| [archivos-sueltos/](archivos-sueltos) | para copiar y pegar en **tu** proyecto |
+| | |
+|---|---|
+| `proyecto-react/` | el proyecto terminado de hoy, andando |
+| `archivos-sueltos/` | los archivos para copiar y pegar, uno por uno |
+| `README.md` | esto |
 
-| archivo suelto | qué es |
-| :--- | :--- |
-| `mailer.js` | → `src/utils/mailer.js` · mandar mails con Nodemailer |
-| `reset-en-el-back.js` | las piezas del backend: el modelo, el service, el controller y las rutas |
-| `ejemplo-olvide-password.jsx` | la pantalla que **pide** el reset |
-| `ejemplo-reset-password.jsx` | la pantalla a la que lleva el link del mail |
+En `archivos-sueltos/`:
 
-El proyecto de la clase (`tienda-api`) sigue en la carpeta **12**.
-
-## El flujo entero, en un dibujo
-
-```
-  1. el usuario pone su email        POST /auth/olvide-password
-          │
-          ▼
-  2. el back genera un token         resetToken + resetTokenExpira (15 min)
-     y manda un mail con un LINK     → http://localhost:5173/reset-password?token=...
-          │
-          ▼
-  3. el usuario hace click           React lee el ?token= de la URL
-          │                           con useSearchParams
-          ▼
-  4. escribe la contraseña nueva     POST /auth/reset-password { token, password }
-          │
-          ▼
-  5. el back valida el token,        · guarda el hash nuevo
-     lo QUEMA, y cierra              · borra el token (un solo uso)
-     las sesiones abiertas           · vacía los refreshTokens
-```
+| archivo | va a |
+|---|---|
+| `useFetchCategorias.jsx` | `src/hooks/` |
+| `useCrearCategoria.jsx` | `src/hooks/` |
+| `useEliminarCategoria.jsx` | `src/hooks/` ⭐ el del 204 |
+| `useCrearProducto.jsx` | `src/hooks/` ⭐ el de FormData |
+| `useActualizarProducto.jsx` | `src/hooks/` |
+| `useEliminarProducto.jsx` | `src/hooks/` |
+| `Categorias.jsx` | `src/pages/` |
+| `AdminProductos.jsx` | `src/pages/` |
+| `FormularioProducto.jsx` | `src/components/` ← **carpeta nueva** |
+| `armar-formdata.js` | se **pega adentro** de `src/utils/api.js` |
+| `rutas-y-links.jsx` | los retoques a `main.jsx` y `Layout.jsx` |
+| `estilos-clase-18.css` | se **pega al final** de `src/App.css` |
 
 ---
 
-# Parte 1 · Lo que hay que instalar
-
-En el **backend**:
-
-```powershell
-npm install nodemailer
-```
-
-En el **frontend**:
-
-```powershell
-npm install react-router-dom
-```
-
-Y al `.env` del backend:
+## El proyecto, después de hoy
 
 ```
-FRONTEND_URL=http://localhost:5173
-
-SMTP_HOST=
-SMTP_PORT=587
-SMTP_USER=
-SMTP_PASS=
-SMTP_FROM=
+src/
+├── components/
+│   └── FormularioProducto.jsx     ← carpeta nueva
+├── context/
+│   └── AuthContext.jsx
+├── hooks/
+│   ├── useActualizarProducto.jsx
+│   ├── useCrearCategoria.jsx
+│   ├── useCrearProducto.jsx
+│   ├── useEliminarCategoria.jsx
+│   ├── useEliminarProducto.jsx
+│   ├── useFetchCategorias.jsx
+│   ├── useFetchPerfil.jsx
+│   └── useFetchProductos.jsx
+├── pages/
+│   ├── AdminProductos.jsx         ← nueva
+│   ├── Categorias.jsx             ← nueva
+│   ├── Index.jsx
+│   ├── Layout.jsx
+│   ├── Login.jsx
+│   ├── PaginaError.jsx
+│   ├── Perfil.jsx
+│   ├── Productos.jsx
+│   └── Registro.jsx
+├── utils/
+│   └── api.js                     ← se le agrega armarFormData
+└── main.jsx                       ← dos rutas nuevas
 ```
 
-💡 **Dejá las `SMTP_*` vacías.** Así el mail sale por la consola del
-servidor en vez de mandarse de verdad: ves el link, no necesitás ninguna
-cuenta de correo, y no hay credenciales dando vueltas.
+**Un hook por operación.** Cinco hooks nuevos que se parecen mucho entre
+sí, y está bien que se parezcan: el nombre del hook te dice adónde ir
+cuando algo falla. Un hook genérico que reciba la ruta te deja mirando una
+variable en vez de una URL.
 
 ---
 
-# Parte 2 · Nodemailer
+## Antes de empezar
 
-## 2.1 · Nodemailer no manda mails
+- [ ] El proyecto de la clase 17 andando (login + catálogo)
+- [ ] **No hay nada que instalar**, ni en el back ni en el front
+- [ ] `STORAGE=local` en el `.env` del back
+- [ ] `npm run seed` corrido (deja los usuarios listos, ver abajo)
+- [ ] Una imagen chica a mano
 
-**Habla con un servidor que los manda.**
+> ⭐ **Los usuarios salen del seed.** Los tres entran con `Password1`:
+>
+> | email | rol |
+> |---|---|
+> | `sofia.martinez@email.com` | `admin` |
+> | `diego.morales@email.com` | `vendedor` |
+> | `martina.torres@email.com` | `usuario` ← el del 403 |
+>
+> ⚠️ `npm run seed` **vacía las colecciones**. Corrélo antes de empezar, no
+> en el medio de la clase.
+
+---
+
+# Parte 1 · Categorías: el CRUD simple
+
+Empezamos por categorías porque son dos campos, sin archivo y sin
+referencias a otra colección.
+
+## 1.1 · El hook de lectura
+
+`useFetchCategorias.jsx` es `useFetchProductos` **con otra URL**. Copiá,
+pegá, cambiá el nombre. No hay nada nuevo.
+
+¿Para qué sirve si ya tenemos los productos? Para el `<select>` del
+formulario de producto: **las opciones salen de la base**, no se escriben
+a mano.
+
+## 1.2 · El molde del hook de escritura
+
+Este molde se repite cinco veces hoy:
+
+```jsx
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState(null);
+
+const crearCategoria = async (nombre) => {
+  setLoading(true);
+  setError(null);
+  try {
+    const respuesta = await fetchConToken("/categorias", {
+      method: "POST",
+      body: JSON.stringify({ nombre }),
+    });
+    const datos = await respuesta.json();
+    if (!respuesta.ok) {
+      setError(datos.error || "No se pudo crear la categoria");
+      return null;
+    }
+    return datos;
+  } catch (error) {
+    setError(error.message || "No se pudo conectar con la API");
+    return null;
+  } finally {
+    setLoading(false);
+  }
+};
+```
+
+Tres cosas:
+
+1. **`fetchConToken`, no `fetch`.** Lo escribiste la clase pasada.
+2. **`if (!respuesta.ok)`.** `fetch` no tira error con un 400.
+3. **Devuelve el documento creado, no `true`.** El motivo está en 1.4.
+
+## 1.3 · ⚠️ El 204 no tiene cuerpo
+
+Este es **el error del día**. Si escribís el borrado así:
+
+```jsx
+const respuesta = await fetchConToken(`/categorias/${id}`, { method: "DELETE" });
+const datos = await respuesta.json();   // ⬅️ explota
+```
+
+Vas a ver las tres cosas al mismo tiempo:
+
+| | |
+|---|---|
+| **la pantalla** | muestra un error |
+| **Network** | `DELETE → 204 No Content` |
+| **la base** | la categoría ya no está |
 
 ```
-   tu API  ──SMTP──►  servidor de correo  ──►  la casilla
+SyntaxError: Unexpected end of JSON input
 ```
 
-Por eso pide host, puerto y credenciales: son las del servidor que va a
-mandar **por vos**. Nodemailer es el que arma el sobre y se lo entrega.
+No falló el borrado: falló **leer la respuesta**. El controller del back
+termina con `res.status(204).end()` — `.end()`, no `.json()`. El cuerpo
+viene vacío, y `json()` sobre un cuerpo vacío no devuelve `null`: explota.
 
-## 2.2 · ⚠️ El link va al FRONT, no a la API
+> ✅ **La regla: `json()` solo cuando sabés que hay un cuerpo.**
 
-Este es el error de diseño más común de todo el flujo:
+En el hook de borrado el único lugar con cuerpo es el error (el 404 sí
+manda `{ error }`), así que el `json()` va **adentro del `if`**.
 
+## 1.4 · Actualizar la pantalla sin recargar
+
+Después de crear, la lista en pantalla quedó vieja. Hay dos caminos:
+
+| | |
+|---|---|
+| **volver a pedir la lista** | siempre es la verdad · un viaje más · parpadea |
+| **tocar el estado** | instantáneo · hay que tener el dato |
+
+Y el dato lo tenemos, porque el POST **devolvió el documento creado**:
+
+```jsx
+setCategorias([...categorias, nueva]);
+setCategorias(categorias.filter((c) => c._id !== id));
 ```
-❌  http://localhost:3098/api/reset-password?token=...
-✅  http://localhost:5173/reset-password?token=...
-```
 
-Si el link apunta a la API, el usuario hace click y **recibe un JSON en la
-cara**. El link tiene que abrir una **pantalla** donde escribir la
-contraseña nueva; recién esa pantalla llama a la API.
+### ⭐ Probá esto
 
-> El mail no sabe nada de tu API. Sabe de tu sitio.
+El modelo de categoría tiene `lowercase: true`. Escribí **`ELECTRONICA`**
+en mayúsculas y dale Agregar: aparece **`electronica`**.
 
-## 2.3 · ⚠️ Mandar el mail no puede romper el endpoint
+Porque no estás inventando el objeto, estás usando **el que devolvió el
+back**, ya pasado por el modelo. Si hicieras `[...categorias, { nombre }]`
+con lo que escribiste vos, la pantalla diría ELECTRONICA y la base otra
+cosa: **la pantalla mentiría hasta el próximo F5**.
+
+## 1.5 · ⚠️ Un agujero del back
+
+Abrí `src/routes/categoria.routes.js`:
 
 ```js
-try {
-    await enviarMailDeReset(usuario.email, token);
-} catch (error) {
-    console.error("No se pudo mandar el mail:", error.message);
+router.post("/", limitadorCreacion, categoriaController.crear);
+router.delete("/:id", validarId, categoriaController.eliminar);
+```
+
+Comparalo con el router de productos. **Faltan `proteger` y `exigirRol`.**
+Las categorías están abiertas: cualquiera con un Postman las crea y las
+borra.
+
+El front manda el token igual (`fetchConToken` lo manda siempre), pero al
+back no le importa. No está mal escrito el front: **falta un middleware en
+el back**. Son tres líneas, y queda de ejercicio.
+
+---
+
+# Parte 2 · Productos: el que lleva archivo
+
+## 2.1 · Un archivo no entra en un JSON
+
+Un JSON es texto; un archivo son bytes. El cuerpo va como **`FormData`**,
+que es el mismo formato que manda un `<form>` de HTML de toda la vida.
+
+En `src/utils/api.js`, al lado de `fetchConToken`:
+
+```js
+export const armarFormData = (datos) => {
+  const cuerpo = new FormData();
+  Object.entries(datos).forEach(([clave, valor]) => {
+    if (valor === "" || valor === null || valor === undefined) return;
+    cuerpo.append(clave, valor);
+  });
+  return cuerpo;
+};
+```
+
+## 2.2 · ⭐⭐ Acá se cobra la línea de la clase 17
+
+Mirá lo que escribiste la clase pasada y **quedó sin usar**:
+
+```js
+if (opciones.body && !(opciones.body instanceof FormData)) {
+  headers["Content-Type"] = "application/json";
 }
 ```
 
-**El mail es un efecto, no el resultado.** Si el servidor de correo está
-caído y eso explota, el usuario recibe un `500` cuando el token **ya quedó
-guardado en la base**.
+Hoy entra por el otro camino. Si le pusieras `Content-Type` a mano, el
+navegador **no agregaría el boundary** — la marca que separa un campo de
+otro adentro del cuerpo, que vos no podés escribir. multer no puede partir
+el paquete, `req.body` llega vacío, y el validator te contesta que el
+nombre es obligatorio... cuando lo mandaste.
 
-## 2.4 · Si querés mandar de verdad con Gmail
+> Es el **400 de la clase 13**, visto desde el otro lado.
 
-Necesitás una **contraseña de aplicación** (y 2FA activado en la cuenta).
-La contraseña normal de Gmail da un error de autenticación que parece un
-bug del código y no lo es.
+## 2.3 · ⚠️ El nombre del campo tiene que coincidir
+
+```js
+subida.single("imagen")         // el back
+cuerpo.append("imagen", ...)    // el front
+```
+
+Si no coinciden, multer no ve ningún archivo, `req.file` queda `undefined`
+y **el producto se guarda sin imagen y sin error**. Es un bug mudo: no se
+rompe nada, simplemente no está la foto.
+
+## 2.4 · ⚠️ El `<input type="file">` no se controla con `value`
+
+```jsx
+const [imagen, setImagen] = useState(null);
+
+<input type="file" onChange={(e) => setImagen(e.target.files[0] || null)} />
+```
+
+Es de solo lectura por seguridad: si el navegador te dejara escribirle una
+ruta, cualquier página podría robarte un archivo del disco. Guardás el
+objeto `File`, no un texto.
 
 ---
 
-# Parte 3 · El token
+# Parte 3 · Un formulario para alta y edición
 
-Al modelo de usuario:
+No hagas dos formularios. Es el mismo HTML; lo único que cambia son los
+valores iniciales y a quién le pedís que guarde:
 
-```js
-resetToken:       { type: String, select: false },
-resetTokenExpira: { type: Date,   select: false }
+```jsx
+const esEdicion = Boolean(producto);
+
+const resultado = esEdicion
+  ? await actualizarProducto(producto._id, datos)
+  : await crearProducto(datos);
 ```
 
-Y en el service:
+## 3.1 · PATCH, no PUT
+
+| | |
+|---|---|
+| **PUT** | reemplaza el documento entero: lo que no mandes, se pierde |
+| **PATCH** | cambia solo los campos que mandaste |
+
+Si editás el precio y el campo de imagen va vacío, con PATCH la imagen
+queda como estaba. Con PUT la borrarías sin querer.
+
+Y el validator del back ya dice lo mismo, desde la clase 14:
 
 ```js
-const token = crypto.randomBytes(32).toString("hex");
-
-usuario.resetToken = hashearToken(token);
-usuario.resetTokenExpira = new Date(Date.now() + 15 * 60 * 1000);
+validarCrearProducto      ->  body("nombre").notEmpty()
+validarActualizarProducto ->  body("nombre").optional()
 ```
 
-## 3.1 · ¿Por qué no un JWT?
+## 3.2 · ⚠️ Por qué `armarFormData` saltea los vacíos
 
-Porque un JWT **no se puede invalidar**: está firmado, no guardado. Y éste
-tiene que morir apenas se usa.
+Un `FormData` manda `""`, y **`""` no es lo mismo que no mandar nada**: el
+validator lo recibe, lo mide y te contesta *"el nombre necesita al menos 3
+caracteres"* por un campo que ni tocaste. Por eso los campos vacíos no se
+agregan.
 
-Un token guardado en la base se borra. Uno firmado, no. Es el mismo motivo
-por el que el *refresh token* de la clase 16 también vive en la base.
+## 3.3 · ⭐ El `key`, o por qué el formulario se queda pegado
 
-## 3.2 · ¿Por qué `select: false`?
+Probá esto **sin** el `key`:
 
-Por lo mismo que `password`: nadie que pida un usuario tiene que recibir
-de regalo **el token que permite cambiarle la contraseña**.
+1. Clic en **Editar** de la primera fila → el formulario se llena
+2. Clic en **Editar** de otra fila → **el formulario no cambia**
 
-⚠️ Y entonces vuelve la asimetría de la clase 15: para leerlo hay que
-pedirlo con `.select("+resetToken")`. Si te olvidás, llega `undefined`, la
-comparación falla, y nada te dice por qué.
+Porque `useState(producto?.nombre || "")` se lee **una sola vez**, en el
+primer render. React ve el mismo componente en el mismo lugar, lo reusa, y
+los `useState` ya tienen valor.
 
-## 3.3 · ⭐ ¿Por qué hasheado?
+La solución no está en el formulario: está en quien lo usa.
 
-**La base es una copia del token.** Si alguien la lee, puede cambiarle la
-contraseña a cualquiera sin saber ninguna contraseña.
+```jsx
+<FormularioProducto key={editando._id} producto={editando} ... />
+```
 
-Pero con **SHA-256**, no con bcrypt. Y la razón vale más que la regla:
+Un `key` distinto es, para React, **otro componente**: lo desmonta y lo
+monta de cero, y ahí los `useState` leen los valores nuevos.
 
-> bcrypt es lento **a propósito**, porque las contraseñas humanas son
-> adivinables. Este token lo generaste vos, con 32 bytes aleatorios: no
-> hay nada que adivinar. Un SHA-256 alcanza y es instantáneo.
+> Es el mismo `key` de las listas. No sirve solo para que React deje de
+> quejarse: sirve para decirle **"esto es otra cosa"**.
 
-Mismo razonamiento, distinta herramienta.
+## 3.4 · `setProductos` con función
 
-## 3.4 · ¿Por qué vence?
+```jsx
+setProductos((anteriores) => [...anteriores, guardado]);   ✅
+setProductos([...productos, guardado]);                    ⚠️
+```
 
-Un token de *"confirmá tu email"* puede durar días: lo peor que hace es
-confirmar un email. **Éste cambia la contraseña.** Si alguien llega a ese
-mail seis meses después, no tiene que poder usarlo.
-
-**15 minutos, y un solo uso.**
+La segunda usa el `productos` que había cuando se creó esa función. Cuando
+el estado nuevo se calcula a partir del anterior, siempre la primera.
 
 ---
 
-# Parte 4 · `useSearchParams`
-
-El usuario hace click en el mail y cae en:
-
-```
-http://localhost:5173/reset-password?token=abc123...
-```
-
-## 4.1 · Por qué recién ahora hace falta un router
-
-Hasta la clase pasada la app tenía **una sola pantalla**: el estado decidía
-si mostrar el login o el panel. Ninguna URL hacía falta.
-
-Hoy **el usuario entra desde afuera**. Eso no es navegación interna: es
-una dirección que tiene que existir.
+# Parte 4 · Roles
 
 ```jsx
-<BrowserRouter>
-  <Routes>
-    <Route path="/" element={<App />} />
-    <Route path="/reset-password" element={<ResetPassword />} />
-  </Routes>
-</BrowserRouter>
+const puedeEditar = ["admin", "vendedor"].includes(usuario?.rol);
 ```
 
-## 4.2 · El hook
+Con eso se esconden los links del `Layout` y los botones de la tabla.
 
-```jsx
-const [searchParams] = useSearchParams();
-const token = searchParams.get("token");
+## ⚠️ Pero esconder un botón no es seguridad
+
+Entrá con un usuario de rol `usuario` y probá las tres cosas:
+
+1. Los links de administración **no están**
+2. Escribí `/admin/productos` a mano en la barra → **entra igual**
+3. Abrí la consola y mandá el POST vos mismo:
+
+```js
+await fetch("http://localhost:3098/api/productos", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${localStorage.getItem("access")}` },
+  body: new FormData(),
+});
 ```
 
-⭐ **Devuelve una tupla, igual que `useState`**: `[params, setParams]`.
-Acá sólo leemos, así que desestructuramos el primero.
+**403.**
 
-`.get("token")` devuelve **`null`** si el parámetro no está. No lanza, y no
-es `undefined`: es `null`.
+La pantalla miente si quiere: **el navegador es del usuario**. Esconder un
+botón es comodidad. El que decide es `exigirRol()`, y vive en el back.
 
-## 4.3 · ⚠️ El caso del link roto
-
-```jsx
-if (!token) return <p>Ese link está incompleto. Pedí uno nuevo.</p>;
-```
-
-Pasa más de lo que parece: clientes de correo que cortan URLs largas,
-gente que escribe la dirección a mano.
-
-## 4.4 · ⚠️ Pero el `if` va DESPUÉS de los hooks
-
-```jsx
-const [searchParams] = useSearchParams();
-const [password, setPassword] = useState("");
-const [error, setError] = useState(null);
-
-if (!token) return <p>Link inválido</p>;   // ⬅️ acá, no arriba
-```
-
-Si lo ponés antes de los `useState`, en un render se llaman cuatro hooks y
-en el otro uno, y React tira:
-
-```
-Rendered fewer hooks than expected
-```
-
-Es la **regla de los hooks**: se llaman siempre, en el mismo orden, en el
-cuerpo del componente. React los identifica por el orden, no por el nombre.
+> Misma idea que el CORS de la clase pasada: lo que pasa en el navegador
+> es una conveniencia. La regla vive del otro lado.
 
 ---
 
-# Parte 5 · Cerrar el ciclo
+# Parte 5 · Probarlo de punta a punta
 
-```js
-const usuario = await Usuario.findOne({
-    resetToken: hashearToken(token),
-    resetTokenExpira: { $gt: new Date() },
-}).select("+resetToken +resetTokenExpira +refreshTokens");
-
-if (!usuario) throw invalido();
-```
-
-⭐ El **`$gt`** es de la clase 8. Las dos condiciones van en la **misma
-consulta**: el token correcto *y* todavía vigente. No es un `if` después.
-
-## ⭐⭐ Las tres cosas que pasan al cambiar la contraseña
-
-```js
-usuario.password = await hashear(password);
-
-usuario.resetToken = undefined;         // 2 · un solo uso
-usuario.resetTokenExpira = undefined;
-
-usuario.refreshTokens = [];             // 3 · cierra las otras sesiones
-```
-
-1. se guarda el hash nuevo
-2. **se quema el token** → el link no se puede volver a usar
-3. **se vacían los `refreshTokens`** → se cierran las sesiones abiertas
-
-> La **3** es la que nadie escribe, y es la que convierte *"cambié la
-> contraseña"* en *"recuperé la cuenta"*. Si alguien te robó la cuenta,
-> cambiar la contraseña no sirve de nada si su sesión sigue viva.
-
-## Un mensaje para tres fallas
-
-```js
-"El link no sirve o ya venció"
-```
-
-Token inexistente, token ya usado y token vencido dan **el mismo** mensaje.
-Mismo criterio que el `401` del login: no le cuentes al atacante en qué se
-equivocó.
-
----
-
-# Parte 6 · Probarlo de punta a punta
-
-1. Pedí el reset desde el front con tu usuario.
-2. **El mail aparece en la consola del servidor.** Copiá el link.
-3. Pegalo en el navegador → la pantalla de contraseña nueva.
-4. Cambiala.
-5. Entrá con la contraseña **vieja** → `401`.
-6. Entrá con la **nueva** → `200`.
-7. ⭐ **Volvé a cargar el mismo link** y probá otra vez →
-   *"El link no sirve o ya venció"*.
-
-El paso 7 es el que importa: el token se quemó al usarse.
+1. Entrá con el usuario **admin**
+2. Creá una categoría y fijate que entre **en minúscula**
+3. Borrala → `204` en Network, se va de la lista, **sin error en pantalla**
+4. Creá un producto **con imagen** → `201`, y el archivo aparece en
+   `uploads/` del back
+5. Andá al catálogo público: la imagen se ve
+6. Editá **solo el precio** → `PATCH 200`, y la imagen sigue ahí
+7. Hacé clic en Editar de una fila y después de otra: los campos cambian
+8. Borrá el producto → `204`, y el archivo **también se fue** de `uploads/`
+9. Salí, entrá con el usuario de rol `usuario`, y probá el 403
 
 ---
 
 ## Si algo no anda
 
 | síntoma | causa |
-| :--- | :--- |
-| el click en el link devuelve un **JSON** | el link apunta a la API, no al front. Revisá `FRONTEND_URL` |
-| `/reset-password` da **404** al hacer deploy | falta el *fallback de SPA*: el hosting tiene que mandar todo a `index.html`. En desarrollo Vite ya lo hace |
-| *"Rendered fewer hooks than expected"* | el `if (!token)` está **arriba** de los `useState` |
-| el token nunca coincide | te falta `.select("+resetToken")` en el `findOne` |
-| siempre dice *"el link no sirve"* | hasheás al guardar y comparás sin hashear (o al revés). Tiene que ser lo mismo en los dos lados |
-| el endpoint tira **500** si el correo falla | te falta el `try/catch` alrededor del `sendMail` |
-| error de autenticación con Gmail | hace falta una **contraseña de aplicación**, no la contraseña de la cuenta |
-| `429 Demasiadas peticiones` | el `limitador` es de 100 por minuto y React en desarrollo duplica los pedidos. Esperá un minuto |
+|---|---|
+| *Unexpected end of JSON input* al borrar | le hiciste `json()` a un 204 |
+| `400` al crear con imagen y `req.body` vacío | pusiste `Content-Type` a mano |
+| el producto se guarda **sin** imagen, sin error | el nombre del campo no es `imagen` |
+| *"el nombre necesita 3 caracteres"* al editar algo que no tocaste | estás mandando `""` en vez de no mandar nada |
+| el formulario de edición se queda con los datos viejos | falta el `key` |
+| `403` al crear | tu usuario no es `admin` ni `vendedor` |
+| `401` y te saca | venció el refresh: volvé a entrar |
+| pantalla en blanco, *Cannot destructure 'usuario'* | editaste `AuthContext.jsx` con la página abierta. **F5** |
 
-## Las cuatro cosas para llevarse
+---
 
-1. **No se recupera la contraseña, se reemplaza.** Porque vos tampoco la
-   sabés: tenés un hash.
-2. **El link del mail es una credencial.** Hace lo mismo que una
-   contraseña: vence, se usa una sola vez, y en la base no va en texto
-   plano.
-3. **El link va al front, no a la API.** El mail sabe de tu sitio, no de
-   tus endpoints.
-4. **Cambiar la contraseña cierra las otras sesiones.** Si no, no
-   recuperaste nada.
+## Las cinco cosas para llevarse
+
+1. **Un 204 no tiene cuerpo.** `json()` solo cuando sabés que hay uno.
+2. **Un archivo no entra en un JSON.** Va en `FormData`, y el
+   `Content-Type` lo pone el navegador, no vos.
+3. **`""` no es lo mismo que no mandar nada.**
+4. **Un `key` distinto es otro componente** para React.
+5. **Esconder un botón no es seguridad.** La regla vive en el back.

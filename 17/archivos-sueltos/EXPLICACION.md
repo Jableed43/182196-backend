@@ -4,8 +4,11 @@
 > [`README.md`](../README.md) de la carpeta 17. Este documento es la
 > explicación larga de **por qué** cada cosa está como está.
 
-Kit para **tu** proyecto. Copiá `api.js` a tu front, agregá CORS a tu
-back, y listo.
+Kit para **tu** proyecto. Copiá `api.js` a `src/utils/` de tu front, agregá
+CORS a tu back, y listo.
+
+> ✅ Los archivos siguen la estructura de siempre: `utils/`, `context/`,
+> `hooks/`, `pages/`. La misma que usás en Frontend.
 
 Supone que tu API ya tiene login con `accessToken` + `refreshToken`
 (clases 15 y 16). Si no la entendés del todo, leé primero
@@ -120,9 +123,10 @@ sale**. Por eso `cors` va arriba de todo.
 
 ---
 
-## El archivo que importa: `api.js`
+## El archivo que importa: `utils/api.js`
 
-Copialo a `src/api.js` de tu front. Cambiá la URL del principio y ya está.
+Copialo a `src/utils/api.js` de tu front. Cambiá la URL del principio y ya
+está.
 
 Hace tres cosas, y las tres en **un solo lugar**:
 
@@ -130,18 +134,21 @@ Hace tres cosas, y las tres en **un solo lugar**:
 2. le pega el header `Authorization` a cada pedido
 3. **renueva el token solo cuando vence**
 
-Tus componentes quedan así:
+Tus hooks quedan así:
 
 ```jsx
-import { api } from "./api.js";
+import { fetchConToken } from "../utils/api";
 
-const productos = await api.get("/productos");
-await api.post("/productos", { codigo: "A1", nombre: "Mesa", precio: 1000 });
-await api.delete(`/productos/${id}`);
+const respuesta = await fetchConToken("/auth/perfil");
+if (!respuesta.ok) throw new Error("Tu sesion termino");
+const datos = await respuesta.json();
 ```
 
-**Ni una palabra sobre tokens.** Ni un `if (status === 401)`. Ni un
-header.
+⭐ **Devuelve una `Response`, no los datos.** A propósito: seguís haciendo
+tu `respuesta.ok` y tu `await respuesta.json()` como siempre. Lo único que
+le sacaste al hook es el header.
+
+**Ni una palabra sobre tokens.** Ni un `if (status === 401)`.
 
 ---
 
@@ -154,7 +161,7 @@ refresh token y sigue.
 ```
 1. el pedido sale con el access token
 2. el back contesta 401  (venció)
-3. api.js manda el refresh a /auth/refresh
+3. utils/api.js manda el refresh a /auth/refresh
 4. guarda el par nuevo
 5. ⭐ REPITE el pedido original
 6. el componente recibe la respuesta buena
@@ -175,7 +182,7 @@ Con la **rotación** de la clase 16 eso es un desastre: el primero
 invalida el refresh token, y los otros dos descubren que el suyo ya no
 está en la lista → `401` → **sesión cerrada sin que nadie la cerrara**.
 
-Por eso en `api.js` está esta variable:
+Por eso en `utils/api.js` está esta variable:
 
 ```js
 let renovando = null;
@@ -232,7 +239,7 @@ El token quedó en `localStorage`, y al abrir la página **volvemos a
 preguntar quién es**. Eso es todo lo que significa "mantener la sesión"
 en el front.
 
-⭐ Y si el access token venció mientras no estabas, `api.js` lo renueva
+⭐ Y si el access token venció mientras no estabas, `utils/api.js` lo renueva
 solo y esto funciona igual.
 
 ---
@@ -277,7 +284,7 @@ Content-Type: multipart/form-data; boundary=----WebKitFormBoundaryX7aZ
 ```
 
 Si lo escribís a mano, Multer no encuentra el boundary y tu API devuelve
-`400`. Por eso `api.js` tiene este `if`:
+`400`. Por eso `utils/api.js` tiene este `if`:
 
 ```js
 if (opciones.body && !(opciones.body instanceof FormData)) {
@@ -319,7 +326,7 @@ const respuesta = await fetch("/api/productos/no-existe");
 caído). Un `404` o un `500` **son respuestas**, así que para `fetch` son
 un éxito.
 
-Por eso `api.js` tiene esto:
+Por eso `utils/api.js` tiene esto:
 
 ```js
 if (!respuesta.ok) {
@@ -333,7 +340,7 @@ Convierte el `respuesta.ok === false` en una excepción de verdad, y recién
 ahí `try/catch` sirve.
 
 > 💡 Axios hace esto solo, y es la razón principal por la que mucha gente
-> lo usa. Con `api.js` ya lo tenés.
+> lo usa. Con `utils/api.js` ya lo tenés.
 
 ---
 
@@ -344,10 +351,14 @@ andando junto, está en `../proyecto-react/`.
 
 | archivo | qué es | dónde va |
 |---|---|---|
-| `api.js` | ⭐ el que importa. Copialo tal cual | `src/api.js` de tu **front** |
+| `api.js` | ⭐ el que importa. Copialo tal cual | `src/utils/api.js` de tu **front** |
 | `cors-en-el-back.js` | las líneas de CORS | `src/index.js` de tu **back** |
-| `ejemplo-login.jsx` | un formulario de login mínimo | `src/components/` de tu front |
-| `ejemplo-protegido.jsx` | mostrar algo solo si hay sesión | `src/components/` de tu front |
+| `AuthContext.jsx` | quién está logueado: `login`, `registrar`, `logout` | `src/context/` de tu front |
+| `useFetchProductos.jsx` | el hook de traer datos, sin token | `src/hooks/` de tu front |
+| `useFetchPerfil.jsx` | el hook de una ruta protegida, con token | `src/hooks/` de tu front |
+| `Login.jsx` | el formulario de login, controlado | `src/pages/` de tu front |
+| `Layout.jsx` | el header con el `<Outlet />` | `src/pages/` de tu front |
+| `main-con-rutas.jsx` | el mapa de rutas y el `AuthProvider` | reemplaza tu `src/main.jsx` |
 
 ---
 
@@ -357,8 +368,8 @@ andando junto, está en `../proyecto-react/`.
 2. Abrí la consola del navegador, pestaña **Network**. Dejala abierta.
 3. Hacé login. Mirá el pedido: la respuesta trae los dos tokens.
 4. En **Application → Local Storage** mirá que estén guardados.
-5. Recargá la página (F5). **Seguís logueado**, y en Network aparece un
-   `GET /auth/perfil`.
+5. Recargá la página (F5). **Seguís logueado**: el `AuthContext` leyó el
+   usuario del `localStorage`, sin pedirle nada al servidor.
 6. ⭐ **La prueba que importa:** bajá `JWT_EXPIRES` a `60s` en el back,
    reinicialo, logueate, esperá un minuto y tocá cualquier botón. En
    Network vas a ver **tres** pedidos:

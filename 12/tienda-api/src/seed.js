@@ -13,6 +13,7 @@ import { conectarDB } from "./config/db.js";
 import Categoria from "./models/categoria.js";
 import Producto from "./models/producto.js";
 import Usuario from "./models/usuario.js";
+import { hashear } from "./utils/hash.js";
 
 await conectarDB();
 
@@ -46,15 +47,22 @@ await Producto.create([
     { codigo: "PAD-008", nombre: "Pad Mouse XL",          precio:  9800, stock: 60, categoria: accesorios._id }
 ]);
 
+// ⭐ La contraseña va HASHEADA, igual que en el registro. El modelo la
+//    exige desde la clase de autenticación: sin esto el seed revienta.
+//    Las tres entran con la misma: Password1
+const password = await hashear("Password1");
+
 await Usuario.create([
-    { nombre: "Sofia Martinez", email: "sofia.martinez@email.com" },
-    { nombre: "Diego Morales",  email: "diego.morales@email.com" },
-    { nombre: "Martina Torres", email: "martina.torres@email.com" }
+    { nombre: "Sofia Martinez", email: "sofia.martinez@email.com", password, rol: "admin" },
+    { nombre: "Diego Morales",  email: "diego.morales@email.com",  password, rol: "vendedor" },
+    { nombre: "Martina Torres", email: "martina.torres@email.com", password }
 ]);
 
 console.log(`🌱 ${await Categoria.countDocuments()} categorías · ${await Producto.countDocuments()} productos · ${await Usuario.countDocuments()} usuarios`);
 console.log("   sin stock         : 1 (WEB-005 Webcam)");
 console.log("   categoría vacía   : almacenamiento, 0 productos");
 console.log("   perifericos       : 3 productos · accesorios 3 · audio 1 · monitores 1");
+console.log("   usuarios          : sofia=admin · diego=vendedor · martina=usuario");
+console.log("   contraseña de los tres: Password1");
 
 await mongoose.connection.close();

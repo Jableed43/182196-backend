@@ -16,10 +16,20 @@ Dentro de `proyecto-react/src/`:
 
 | | |
 |---|---|
-| `api.js` | el token, el header y el renovado automático |
-| `hooks/useApi.js` | 🟦 el custom hook para pedir datos |
-| `components/Registro.jsx` | 🟦 el formulario controlado |
-| `components/Login.jsx`, `Panel.jsx`, `Productos.jsx` | la pantalla |
+| `utils/api.js` | la URL del back, el token, el header y el renovado automático |
+| `context/AuthContext.jsx` | quién está logueado, `login`, `registrar`, `logout` |
+| `hooks/useFetchProductos.jsx` | 🟦 el custom hook para pedir datos |
+| `hooks/useFetchPerfil.jsx` | el que pega a una ruta protegida |
+| `pages/Login.jsx`, `pages/Registro.jsx` | 🟦 los formularios controlados |
+| `pages/Layout.jsx` | el header que comparten todas las pantallas |
+| `pages/Productos.jsx`, `Perfil.jsx`, `Index.jsx`, `PaginaError.jsx` | el resto |
+| `main.jsx` | el mapa de rutas |
+
+> ✅ **Es la misma estructura que venís usando en Frontend.** `pages/`,
+> `components/`, `hooks/`, `context/`, `utils/`, `createBrowserRouter` con
+> un `Layout` y su `<Outlet />`, y **un hook por operación**. Lo único
+> distinto es contra qué API pega: en vez de `json-server`, un Express con
+> JWT.
 
 👉 Si querés **ver cómo quedó**, usá `proyecto-react/`.
 👉 Si querés **aplicarlo a tu proyecto**, copiá de `archivos-sueltos/`.
@@ -90,25 +100,45 @@ mi-proyecto/
 ├── vite.config.js       ← configuración (podés no tocarla)
 ├── public/              ← archivos que se sirven tal cual
 └── src/
-    ├── main.jsx         ← el punto de entrada: mete App dentro de #root
-    ├── App.jsx          ← tu componente raíz. ACÁ EMPEZÁS
+    ├── main.jsx         ← el punto de entrada y el MAPA DE RUTAS
+    ├── utils/           ← la URL del back y el fetch con token
+    ├── context/         ← quién está logueado
+    ├── hooks/           ← un hook por operación
+    ├── pages/           ← una pantalla por ruta
+    ├── components/      ← lo que se usa adentro de varias pantallas
     ├── App.css
     └── index.css        ← estilos globales
 ```
 
-### Los dos archivos que importan al principio
+### El archivo que importa al principio
 
-**`src/main.jsx`** — casi nunca se toca:
+**`src/main.jsx`** — acá está el mapa de rutas:
 
 ```jsx
-createRoot(document.getElementById('root')).render(
+const mapaRutas = createBrowserRouter([
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      { index: true, element: <Index /> },
+      { path: "productos", element: <Productos /> },
+      { path: "login", element: <Login /> },
+      { path: "*", element: <PaginaError /> },
+    ],
+  },
+]);
+
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <AuthProvider>
+      <RouterProvider router={mapaRutas} />
+    </AuthProvider>
   </StrictMode>,
-)
+);
 ```
 
-**`src/App.jsx`** — acá vivís vos.
+⭐ El `AuthProvider` envuelve al router: así **todas** las rutas pueden
+preguntar quién está logueado con `useAuth()`.
 
 ### Los scripts
 
@@ -470,78 +500,147 @@ avisa. Un solo lugar manda.
 nada. No está roto: le sacaste la única forma de cambiar el estado que
 está mostrando.
 
-Con varios campos no van varios `useState`: va **un objeto** y **un solo
-handler**.
+Con varios campos, **un `useState` por campo**. Igual que en Frontend:
+
+```jsx
+const [nombre, setNombre] = useState("");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+```
+
+```jsx
+<div className="campo">
+  <label htmlFor="email">Email</label>
+  <input
+    type="email"
+    id="email"
+    value={email}
+    onChange={(evento) => setEmail(evento.target.value)}
+    placeholder="demo@utn.edu"
+  />
+</div>
+```
+
+Es repetitivo, y está bien que lo sea: se lee de arriba a abajo y no hay
+nada escondido.
+
+| si te falta | qué pasa |
+|---|---|
+| el `onChange` | escribís y no pasa nada |
+| el `value` | el input funciona, pero React no sabe lo que dice |
+| el `useState("")` inicial | React avisa que el input pasó de *no controlado* a *controlado* |
+
+### ⚠️ Existe la versión con un objeto, y no la usamos
 
 ```jsx
 const [form, setForm] = useState({ nombre: "", email: "", password: "" });
 
 const cambiar = (evento) => {
-    const { name, value } = evento.target;
-    setForm((anterior) => ({ ...anterior, [name]: value }));
+  const { name, value } = evento.target;
+  setForm((anterior) => ({ ...anterior, [name]: value }));
 };
 ```
 
-```jsx
-<input name="email" value={form.email} onChange={cambiar} />
-```
+Es más corta, pero mete tres cosas nuevas de una sola vez: el `name` del
+input atado a la clave del objeto, la clave computada `[name]`, y el
+`...anterior` sin el cual **se te borran los otros campos**.
 
-⭐ La clave es el **`name` del input**: tiene que coincidir con la clave
-del objeto.
+💡 Cuando tengas un formulario de doce campos, esa versión se paga sola.
+Con tres, no.
 
-| si te falta | qué pasa |
-|---|---|
-| el `name` del input | el campo nunca se llena, **y no hay ningún error en consola** |
-| el `...anterior` | escribís el email y **se borra el nombre** |
-| la clave en el `useState` inicial | React avisa que el input pasó de *no controlado* a *controlado* |
+📁 Está en `src/pages/Registro.jsx` y en `src/pages/Login.jsx`.
 
-📁 Está en `src/components/Registro.jsx` y en
-`archivos-sueltos/ejemplo-registro.jsx`.
+## 5.2 · El custom hook
 
-## 5.2 · El custom hook `useApi`
-
-Todo componente que pide datos repite lo mismo:
+Toda pantalla que pide datos repite lo mismo:
 
 ```jsx
 const [productos, setProductos] = useState([]);
+const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 
 useEffect(() => {
-    api.get("/productos").then(setProductos).catch(e => setError(e.message));
+  const cargar = async () => {
+    try {
+      const respuesta = await fetch(`${URL_API}/productos`);
+      if (!respuesta.ok) throw new Error(`Error en la llamada: ${respuesta.status}`);
+      setProductos(await respuesta.json());
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+  cargar();
 }, []);
 ```
 
-Ocho líneas, **una vez por componente**. Un **custom hook** es una
-función que empieza con `use` y que encapsula lógica **con estado** para
-poder reusarla:
+Quince líneas, **una vez por pantalla**. Un **custom hook** es una función
+que empieza con `use` y que encapsula lógica **con estado** para poder
+reusarla.
+
+⭐ **No lo reescribas: movelo.** Cortás esas quince líneas, las pegás en
+`src/hooks/useFetchProductos.jsx`, les ponés `function` alrededor y un
+`return` al final:
 
 ```jsx
-const { datos: productos, error, cargando } = useApi("/productos");
+function useFetchProductos() {
+  // ...las mismas quince líneas...
+  return { productos, loading, error };
+}
+
+export default useFetchProductos;
 ```
 
-Una línea. Y el `cargando` vino gratis, porque el hook ya lo traía.
+Y la pantalla queda así:
+
+```jsx
+const { productos, loading, error } = useFetchProductos();
+
+if (loading) return <p className="cargando">Cargando productos...</p>;
+if (error) return <p className="error-mensaje">Error: {error}</p>;
+```
+
+No hay magia: es el mismo código, en otro archivo.
+
+### ⚠️ Un hook por operación, no uno genérico
+
+Se te va a ocurrir hacer uno solo, `useApi(ruta)`, y pasarle la ruta. **No
+lo hagas.** Esconde el `fetch`, y cuando algo falle —y va a fallar— querés
+poder abrir **un** archivo y ver el pedido entero: la URL, el método, el
+body, el `respuesta.ok`.
+
+```
+   useFetchProductos     →  abrís el archivo y VES el GET /productos
+   useApi("/productos")  →  abrís el archivo y ves... una ruta
+```
+
+Es la convención de siempre: `useFetchProductos`, `useCrearProducto`,
+`useEliminarProducto`. **Uno por operación.**
 
 ### ⭐ Son dos capas, cada una con un trabajo
 
 ```
-   api.js   →  QUIEN soy   (token, header, renovado automático)
-   useApi   →  COMO pido   (datos, error, cargando)
+   utils/api.js  →  QUIEN soy   (token, header, renovado automático)
+   el hook       →  COMO pido   (datos, loading, error)
 ```
 
-El hook **no sabe nada de tokens**, porque usa `api.get` y no `fetch`. Si
-llamara a `fetch` directo, tendrías que repetir el header y el renovado
-adentro del hook.
+El hook **no repite el header ni el renovado**: llama a `fetchConToken` y
+se olvida. Si llamara a `fetch` directo, tendrías que poner el token
+adentro del hook, y de los otros catorce también.
 
 | si te pasa | causa |
 |---|---|
-| el hook se queda pegado a la primera ruta | pusiste `[]` en vez de `[ruta]` en el `useEffect` |
 | *"Rendered more hooks than during the previous render"* | llamaste al hook **adentro de un `if`**. React los identifica por el orden |
-| querés usarlo para un POST | **no es para POST.** Un POST lo dispara un botón, no el montaje del componente |
+| querés usarlo para un POST | **no es para POST.** Un POST lo dispara un botón, no el montaje |
+| el linter protesta con `set-state-in-effect` | pusiste `setLoading(true)` arriba del efecto. Ya arranca en `true` por el `useState` |
 
-⭐ **Un hook para traer datos, un handler para mandar datos.** Son dos
-momentos distintos, y mezclarlos es el error más común.
+⭐ **Un hook con `useEffect` para traer datos; un hook que devuelve una
+función para mandar datos.** Son dos momentos distintos, y mezclarlos es
+el error más común.
 
-📁 Está en `src/hooks/useApi.js` y en `archivos-sueltos/useApi.js`.
+📁 Está en `src/hooks/useFetchProductos.jsx` y en
+`archivos-sueltos/useFetchProductos.jsx`.
 
 ---
 
