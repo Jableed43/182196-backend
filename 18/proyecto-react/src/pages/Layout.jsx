@@ -19,6 +19,11 @@ function Layout() {
           <Link to="/">Inicio</Link>
           <Link to="/productos">Productos</Link>
           {usuario && <Link to="/perfil">Mi perfil</Link>}
+          {/* Esconder el link es comodidad, no seguridad: el que decide
+              es exigirRol() en el back. */}
+          {["admin", "vendedor"].includes(usuario?.rol) && (
+            <Link to="/admin/productos">Administrar</Link>
+          )}
         </nav>
 
         <div className="sesion">

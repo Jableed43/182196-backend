@@ -5,6 +5,7 @@ import "./index.css";
 import Layout from "./pages/Layout";
 import Index from "./pages/Index";
 import Productos from "./pages/Productos";
+import AdminProductos from "./pages/AdminProductos";
 import Perfil from "./pages/Perfil";
 import Login from "./pages/Login";
 import Registro from "./pages/Registro";
@@ -22,6 +23,7 @@ const mapaRutas = createBrowserRouter([
       { index: true, element: <Index /> },
       { path: "productos", element: <Productos /> },
       { path: "perfil", element: <Perfil /> },
+      { path: "admin/productos", element: <AdminProductos /> },
       { path: "login", element: <Login /> },
       { path: "registro", element: <Registro /> },
 

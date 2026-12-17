@@ -108,3 +108,17 @@ export const fetchConToken = async (ruta, opciones = {}) => {
 //     mas seguro es una cookie httpOnly, pero obliga a tocar el back. Hoy
 //     usamos localStorage y lo sabemos.
 // =====================================================================
+
+// armarFormData permite enviar archivos cuando haga falta
+
+export const armarFormData = (datos) => {
+  const cuerpo = new FormData()
+
+  Object.entries(datos).forEach(([clave, valor]) => {
+    // esto valida que llegue todo, si algo falla retornamos
+    if(valor === "" || valor === null || valor === undefined) return;
+    // añade informacion a los valores de las claves o crea nuevas si no existen
+    cuerpo.append(clave, valor)
+  })
+  return cuerpo
+}
