@@ -1,39 +1,34 @@
 import { useState } from "react";
 import useCrearProducto from "../hooks/useCrearProducto";
 
-// ⭐ VERSION DEL BLOQUE 4: SOLO EL ALTA.
+// ⭐ EL FORMULARIO DE ALTA.
 //
-//    En el bloque 5 este mismo archivo aprende a editar. Por ahora solo
-//    crea, asi que NO importa `useActualizarProducto`: ese hook todavia no
-//    existe, y si lo importaras el proyecto no compilaria.
-function FormularioProducto({ producto, categorias, onGuardado, onCancelar }) {
-  // Un useState por campo. Arrancan con lo que tenga el producto, o vacios.
-  const [codigo, setCodigo] = useState(producto?.codigo || "");
-  const [nombre, setNombre] = useState(producto?.nombre || "");
-  const [precio, setPrecio] = useState(producto?.precio ?? "");
-  const [stock, setStock] = useState(producto?.stock ?? "");
-  const [categoria, setCategoria] = useState(producto?.categoria?._id || "");
+//    Un useState por campo, como siempre. Arrancan todos vacios: este
+//    formulario solo da de alta, no edita nada.
+function FormularioProducto({ categorias, onGuardado, onCancelar }) {
+  const [codigo, setCodigo] = useState("");
+  const [nombre, setNombre] = useState("");
+  const [precio, setPrecio] = useState("");
+  const [stock, setStock] = useState("");
+  const [categoria, setCategoria] = useState("");
 
   // ⚠️ El input de archivo NO se controla con value. Un <input type="file">
   //    es de solo lectura por seguridad: el navegador no te deja escribirle
-  //    una ruta. Guardamos el File que eligio el usuario, no el texto.
+  //    una ruta. Guardamos el File que eligio el usuario, no un texto.
   const [imagen, setImagen] = useState(null);
 
-  const { crearProducto, loading: creando, error: errorCrear } = useCrearProducto();
+  const { crearProducto, loading, error } = useCrearProducto();
+
   const manejarEnvio = async (evento) => {
     evento.preventDefault();
 
     const datos = { codigo, nombre, precio, stock, categoria, imagen };
+    const creado = await crearProducto(datos);
 
-    const resultado = await crearProducto(datos);
+    if (!creado) return; // fallo: el error ya esta en pantalla
 
-    if (!resultado) return; // fallo: el error ya esta en pantalla
-
-    onGuardado(resultado);
+    onGuardado(creado);
   };
-
-  const error = errorCrear;
-  const ocupado = creando;
 
   return (
     <form className="formulario-producto" onSubmit={manejarEnvio}>
@@ -49,6 +44,8 @@ function FormularioProducto({ producto, categorias, onGuardado, onCancelar }) {
         />
       </div>
 
+      {/* 🗣️ Los tres campos que siguen son el mismo bloque de arriba con
+          otro nombre. Pegalos y cambiales el nombre: no hay nada nuevo. */}
       <div className="campo">
         <label htmlFor="nombre">Nombre</label>
         <input
@@ -97,6 +94,7 @@ function FormularioProducto({ producto, categorias, onGuardado, onCancelar }) {
         </select>
       </div>
 
+      {/* ⭐ EL CAMPO DEL DIA: el unico que no es texto */}
       <div className="campo">
         <label htmlFor="imagen">Imagen</label>
         <input
@@ -110,8 +108,8 @@ function FormularioProducto({ producto, categorias, onGuardado, onCancelar }) {
       {error && <p className="error-mensaje">{error}</p>}
 
       <div className="acciones">
-        <button type="submit" disabled={ocupado}>
-          {ocupado ? "Guardando..." : "Crear"}
+        <button type="submit" disabled={loading}>
+          {loading ? "Guardando..." : "Crear"}
         </button>
         <button type="button" onClick={onCancelar}>
           Cancelar
@@ -128,9 +126,8 @@ export default FormularioProducto;
 //
 //  No tiene fetch. No sabe que existe una API. Recibe las categorias ya
 //  cargadas y avisa hacia arriba con onGuardado(). Toda la conversacion
-//  con el back esta en los dos hooks.
+//  con el back esta en el hook.
 //
 //  Por eso este archivo vive en components/ y no en pages/: no es una
 //  pantalla, es una pieza que una pantalla usa.
-//
 // =====================================================================
