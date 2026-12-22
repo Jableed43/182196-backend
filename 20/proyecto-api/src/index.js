@@ -11,6 +11,8 @@ import cors from "cors";
 import { PORT } from "./config/config.js";
 import { conectarDB } from "./config/db.js";
 import categoriaRoutes from "./routes/categoria.routes.js";
+import productoRoutes from "./routes/producto.routes.js";
+
 
 const app = express();
 
@@ -18,6 +20,7 @@ app.use(cors());          // sin esto el navegador bloquea al front
 app.use(express.json());  // sin esto req.body llega undefined
 
 app.use("/api/categorias", categoriaRoutes);
+app.use("/api/productos", productoRoutes);
 
 // Cualquier otra ruta
 app.use((req, res) => {
