@@ -13,6 +13,7 @@ import { PORT } from "./config/config.js";
 import { conectarDB } from "./config/db.js";
 import categoriaRoutes from "./routes/categoria.routes.js";
 import productoRoutes from "./routes/producto.routes.js";
+import ventaRoutes from "./routes/venta.routes.js"
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use(express.json());  // sin esto req.body llega undefined
 
 app.use("/api/categorias", categoriaRoutes);
 app.use("/api/productos", productoRoutes);
+app.use("/api/ventas", ventaRoutes);
 
 // Cualquier otra ruta
 app.use((req, res) => {

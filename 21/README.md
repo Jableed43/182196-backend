@@ -98,7 +98,9 @@ es exactamente lo que vas a escribir.
 5. Escribir `src/services/venta.service.js`: `COLECCION`, `aObjeto`, `buscar`,
    `crear`, `listar`, `marcarEntregada`, `eliminar`.
 6. Agregar las dos líneas de `ventaRoutes` en `src/index.js`.
-7. Probar en Postman con la consola de Firebase abierta al lado.
+7. **Probar todo el back en Postman**, con la consola de Firebase al lado —
+   los pasos están en [`PRUEBAS-POSTMAN.md`](PRUEBAS-POSTMAN.md). El back tiene
+   que andar entero **antes** de tocar React.
 8. Escribir `src/pages/Ventas.jsx` en el front.
 9. Agregar las tres líneas de la pestaña en `src/App.jsx`.
 

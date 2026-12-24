@@ -59,6 +59,7 @@ export const crear = async (req, res) => {
 export const entregar = async (req, res) => {
     try {
         const venta = await ventaService.marcarEntregada(req.params.id);
+        console.log(req.params.id)
 
         if (!venta) {
             return res.status(404).json({ error: "No existe esa venta" });
