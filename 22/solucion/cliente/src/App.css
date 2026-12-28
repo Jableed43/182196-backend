@@ -1,0 +1,146 @@
+/* Estilos minimos. No es el tema de la clase. */
+
+main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+h1 {
+    margin-bottom: 0.25rem;
+}
+
+.aviso {
+    color: #71717a;
+    font-size: 0.9rem;
+    margin-top: 0;
+}
+
+.error {
+    color: #b91c1c;
+    font-size: 0.9rem;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.formulario h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.formulario label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    color: #52525b;
+}
+
+.formulario input[type="text"] {
+    padding: 0.5rem;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.botones {
+    display: flex;
+    gap: 0.5rem;
+}
+
+button {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+button[type="submit"] {
+    background: #18181b;
+    color: #fff;
+    border-color: #18181b;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.fila {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+}
+
+.fila .texto {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.fila .texto span {
+    font-size: 0.85rem;
+    color: #71717a;
+}
+
+.fila.oculta strong {
+    text-decoration: line-through;
+    color: #a1a1aa;
+}
+
+/* ---------- agregados: select, nav y fila inactiva ---------- */
+
+h1 { margin-bottom: 0.25rem; }
+
+h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+}
+
+nav.botones { margin-bottom: 1.25rem; }
+
+.formulario h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.formulario input[type="number"],
+.formulario select {
+    padding: 0.5rem;
+    border: 1px solid #d4d4d8;
+    border-radius: 6px;
+    font-size: 1rem;
+    background: #fff;
+}
+
+.fila.inactiva {
+    opacity: 0.55;
+}
+
+.fila.inactiva .texto strong {
+    text-decoration: line-through;
+}

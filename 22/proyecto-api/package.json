@@ -1,0 +1,20 @@
+{
+  "name": "tienda-maqueta-api",
+  "version": "1.0.0",
+  "description": "MAQUETA clases 20-21 - categorias y productos en Mongo, compras en Firestore. NO es el integrador.",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node src/seed.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^5.2.1",
+    "firebase": "^13.4.0",
+    "mongoose": "^9.9.5"
+  }
+}
