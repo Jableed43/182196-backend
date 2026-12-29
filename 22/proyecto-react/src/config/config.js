@@ -11,3 +11,5 @@
 // =====================================================================
 
 export const URL_API = import.meta.env.VITE_API_URL || "http://localhost:3099/api";
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY;
