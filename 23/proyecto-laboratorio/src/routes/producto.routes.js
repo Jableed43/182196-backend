@@ -27,8 +27,8 @@ router.post(
   exigirRol("admin", "vendedor"),
   subida.single("imagen"),
   // 🕳️ HUECO 1 — las dos lineas que faltan:
-  // validarCrearProducto,
-  // validar,
+  validarCrearProducto,
+  validar,
   productoController.crear,
 );
 router.patch(

@@ -27,9 +27,9 @@ const productoSchema = new mongoose.Schema({
 
     precio: {
         type: Number,
-        required: [true, "El precio es obligatorio"]
+        required: [true, "El precio es obligatorio"],
         // 🕳️ HUECO 1 (segunda capa) — faltaba:
-        // , min: [0, "El precio no puede ser negativo"]
+        min: [0, "El precio no puede ser negativo"]
     },
 
     stock: {
